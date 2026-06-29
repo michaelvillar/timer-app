@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     self.addBadgeToDock(controller: controller)
 
     UNUserNotificationCenter.current().delegate = self
+    self.registerNotificationCategories()
     Task {
       do {
         try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
@@ -79,15 +80,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     switch input.lowercased() {
     case "stop":
-      clockView.paused = false
-      clockView.stop()
+      controller.stopTimer()
 
     case "reset":
-      clockView.paused = false
-      clockView.stop()
-      clockView.seconds = 0
-      clockView.updateTimerTime()
-      clockView.inputSeconds = false
+      controller.resetTimer()
 
     case "pause":
       if clockView.timerTask != nil {
@@ -154,13 +150,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     return true
   }
 
-  nonisolated func userNotificationCenter(
-    _: UNUserNotificationCenter,
-    willPresent _: UNNotification,
-    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-    completionHandler([.banner, .sound])
-  }
-
   func addBadgeToDock(controller: MVTimerController) {
     if self.currentlyInDock != controller {
       self.removeBadgeFromDock()
@@ -197,6 +186,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
   private func handleUserDefaultsChange() {
     self.staysOnTop = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.staysOnTop)
+  }
+
+  func controller(matching identifier: String?) -> MVTimerController {
+    if let identifier,
+       let controller = self.controllers.first(where: { $0.identifier == identifier }) {
+      return controller
+    }
+
+    if let controller = self.controllers.first {
+      return controller
+    }
+
+    let controller = MVTimerController()
+    controller.window?.level = self.windowLevel
+    self.controllers.append(controller)
+    self.addBadgeToDock(controller: controller)
+    return controller
   }
 
   private func observeNotifications() {
