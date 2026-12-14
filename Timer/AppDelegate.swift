@@ -16,6 +16,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
   }
 
+  private var showsOnAllSpaces = false {
+    didSet {
+      for window in NSApplication.shared.windows {
+        self.applySpacesBehavior(to: window)
+      }
+    }
+  }
+
   override init() {
     super.init()
     self.registerDefaults()
@@ -37,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     self.observeNotifications()
     self.staysOnTop = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.staysOnTop)
+    self.showsOnAllSpaces = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.showsOnAllSpaces)
 
     let parsed = Self.parseLaunchArguments(CommandLine.arguments)
     if let command = parsed.command {
@@ -175,7 +184,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
   @objc func newDocument(_: AnyObject?) {
     let controller = MVTimerController(closeToWindow: NSApplication.shared.keyWindow)
-    controller.window?.level = self.windowLevel
+    if let window = controller.window {
+      window.level = self.windowLevel
+      self.applySpacesBehavior(to: window)
+    }
     self.controllers.append(controller)
   }
 
@@ -197,6 +209,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
   private func handleUserDefaultsChange() {
     self.staysOnTop = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.staysOnTop)
+    self.showsOnAllSpaces = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.showsOnAllSpaces)
   }
 
   private func observeNotifications() {
@@ -237,9 +250,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     self.staysOnTop ? .floating : .normal
   }
 
+  private func applySpacesBehavior(to window: NSWindow) {
+    window.collectionBehavior = TimerLogic.spacesCollectionBehavior(
+      from: window.collectionBehavior,
+      showsOnAllSpaces: self.showsOnAllSpaces
+    )
+  }
+
   private func registerDefaults() {
     UserDefaults.standard.register(defaults: [
       MVUserDefaultsKeys.staysOnTop: false,
+      MVUserDefaultsKeys.showsOnAllSpaces: false,
       MVUserDefaultsKeys.soundIndex: 0
     ])
   }

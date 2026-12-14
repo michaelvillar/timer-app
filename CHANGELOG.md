@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- "Show on All Desktops" option in the Window menu keeps timers visible when switching Spaces
+
 ## [2.1.0] - 2026-02-07
 
 ### Added

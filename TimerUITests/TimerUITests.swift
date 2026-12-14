@@ -49,4 +49,21 @@ final class TimerWindowTests: TimerUITestCase {
     let window = app.windows.firstMatch
     XCTAssertTrue(window.waitForExistence(timeout: 2), "Should be able to create new window after closing last one")
   }
+
+  func testShowOnAllDesktopsMenuItem() throws {
+    let windowMenu = app.menuBars.menuBarItems["Window"]
+    windowMenu.click()
+
+    let menuItem = app.menuBars.menuItems["Show on All Desktops"]
+    XCTAssertTrue(menuItem.waitForExistence(timeout: 2), "Show on All Desktops menu item should exist")
+    menuItem.click()
+    Thread.sleep(forTimeInterval: 0.3)
+
+    XCTAssertTrue(app.windows.firstMatch.exists, "Window should still exist after toggling Show on All Desktops")
+
+    // Toggle back so the saved setting is the same as before the test
+    windowMenu.click()
+    menuItem.click()
+    Thread.sleep(forTimeInterval: 0.3)
+  }
 }
