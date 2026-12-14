@@ -1,3 +1,4 @@
+import AppKit
 @testable import Timer
 import XCTest
 
@@ -255,5 +256,39 @@ final class TimerLogicTests: XCTestCase {
 
   func testAccessibilityTimeDescriptionZero() {
     XCTAssertEqual(TimerLogic.accessibilityTimeDescription(minutes: 0, seconds: 0), "0 seconds")
+  }
+
+  // MARK: - spacesCollectionBehavior
+
+  func testSpacesCollectionBehaviorEnabledAddsSpacesFlags() {
+    let result = TimerLogic.spacesCollectionBehavior(from: [], showsOnAllSpaces: true)
+    XCTAssertEqual(result, [.canJoinAllSpaces, .fullScreenAuxiliary])
+  }
+
+  func testSpacesCollectionBehaviorDisabledRemovesSpacesFlags() {
+    let result = TimerLogic.spacesCollectionBehavior(
+      from: [.canJoinAllSpaces, .fullScreenAuxiliary],
+      showsOnAllSpaces: false
+    )
+    XCTAssertTrue(result.isEmpty)
+  }
+
+  func testSpacesCollectionBehaviorEnabledKeepsOtherFlags() {
+    let result = TimerLogic.spacesCollectionBehavior(from: [.ignoresCycle], showsOnAllSpaces: true)
+    XCTAssertEqual(result, [.ignoresCycle, .canJoinAllSpaces, .fullScreenAuxiliary])
+  }
+
+  func testSpacesCollectionBehaviorDisabledKeepsOtherFlags() {
+    let result = TimerLogic.spacesCollectionBehavior(
+      from: [.ignoresCycle, .canJoinAllSpaces, .fullScreenAuxiliary],
+      showsOnAllSpaces: false
+    )
+    XCTAssertEqual(result, [.ignoresCycle])
+  }
+
+  func testSpacesCollectionBehaviorEnabledTwiceIsUnchanged() {
+    let once = TimerLogic.spacesCollectionBehavior(from: [], showsOnAllSpaces: true)
+    let twice = TimerLogic.spacesCollectionBehavior(from: once, showsOnAllSpaces: true)
+    XCTAssertEqual(twice, once)
   }
 }

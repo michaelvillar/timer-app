@@ -12,6 +12,11 @@ When the time is up, a notification will show up with a nice sound.
 
 Create new timers with `CMD+N`.
 
+Keep timers visible from the **Window** menu:
+
+- **Stay on Top** keeps timers above other windows.
+- **Show on All Desktops** keeps timers on screen when you switch desktops (Spaces), including full-screen apps. With separate Spaces per display, a timer follows the Spaces of the display it is on.
+
 Install as a [brew cask](https://caskroom.github.io) via 
 
 ```shell

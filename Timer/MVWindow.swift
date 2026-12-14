@@ -1,6 +1,6 @@
 import AppKit
 
-final class MVWindow: NSWindow {
+final class MVWindow: NSPanel {
   convenience init(mainView: NSView) {
     let styleMask: NSWindow.StyleMask = [.closable, .titled]
     let size: CGFloat = 150.0
@@ -23,6 +23,8 @@ final class MVWindow: NSWindow {
       backing: .buffered,
       defer: true
     )
+
+    self.hidesOnDeactivate = false
 
     mainView.frame = NSRect(x: 0, y: 0, width: size, height: size)
 
@@ -47,5 +49,18 @@ final class MVWindow: NSWindow {
       // Add the main clock view as a sibling underneath the close button
       closeButton.superview?.addSubview(mainView, positioned: .below, relativeTo: closeButton)
     }
+  }
+
+  // Only a non-activating panel can join other apps' full-screen Spaces; a regular window stays on normal desktops.
+  func setShowsOnAllSpaces(_ showsOnAllSpaces: Bool) {
+    if showsOnAllSpaces {
+      self.styleMask.insert(.nonactivatingPanel)
+    } else {
+      self.styleMask.remove(.nonactivatingPanel)
+    }
+    self.collectionBehavior = TimerLogic.spacesCollectionBehavior(
+      from: self.collectionBehavior,
+      showsOnAllSpaces: showsOnAllSpaces
+    )
   }
 }

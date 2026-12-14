@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 enum TimerLogic {
@@ -100,6 +101,16 @@ enum TimerLogic {
       return "\(minutes) minutes"
     }
     return "\(seconds) seconds"
+  }
+
+  // MARK: - Spaces
+
+  static func spacesCollectionBehavior(
+    from behavior: NSWindow.CollectionBehavior,
+    showsOnAllSpaces: Bool
+  ) -> NSWindow.CollectionBehavior {
+    let spacesBehavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+    return showsOnAllSpaces ? behavior.union(spacesBehavior) : behavior.subtracting(spacesBehavior)
   }
 
   // MARK: - Sound

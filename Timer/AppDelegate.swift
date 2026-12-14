@@ -10,9 +10,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
   private var staysOnTop = false {
     didSet {
-      for window in NSApplication.shared.windows {
-        window.level = self.windowLevel
-      }
+      self.applyWindowSettings()
+    }
+  }
+
+  private var showsOnAllSpaces = false {
+    didSet {
+      self.applyWindowSettings()
     }
   }
 
@@ -37,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     self.observeNotifications()
     self.staysOnTop = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.staysOnTop)
+    self.showsOnAllSpaces = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.showsOnAllSpaces)
 
     let parsed = Self.parseLaunchArguments(CommandLine.arguments)
     if let command = parsed.command {
@@ -175,7 +180,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
   @objc func newDocument(_: AnyObject?) {
     let controller = MVTimerController(closeToWindow: NSApplication.shared.keyWindow)
-    controller.window?.level = self.windowLevel
+    if let window = controller.window {
+      self.applyWindowSettings(to: window)
+    }
     self.controllers.append(controller)
   }
 
@@ -197,6 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
   private func handleUserDefaultsChange() {
     self.staysOnTop = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.staysOnTop)
+    self.showsOnAllSpaces = UserDefaults.standard.bool(forKey: MVUserDefaultsKeys.showsOnAllSpaces)
   }
 
   private func observeNotifications() {
@@ -237,9 +245,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     self.staysOnTop ? .floating : .normal
   }
 
+  private func applyWindowSettings() {
+    for window in NSApplication.shared.windows {
+      self.applyWindowSettings(to: window)
+    }
+  }
+
+  private func applyWindowSettings(to window: NSWindow) {
+    window.level = self.windowLevel
+    (window as? MVWindow)?.setShowsOnAllSpaces(self.showsOnAllSpaces)
+  }
+
   private func registerDefaults() {
     UserDefaults.standard.register(defaults: [
       MVUserDefaultsKeys.staysOnTop: false,
+      MVUserDefaultsKeys.showsOnAllSpaces: false,
       MVUserDefaultsKeys.soundIndex: 0
     ])
   }
